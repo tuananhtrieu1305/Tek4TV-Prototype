@@ -4,6 +4,7 @@ Nguồn hiện hành: `SRS Tek4tv Module xuất bản đa nền tảng.docx` (FR
 
 ## Quyết định đối chiếu
 
+- UC-19 / FR-25 mới do người dùng cung cấp trong hội thoại thay thế mô tả quản lý tài khoản trước đó: danh sách theo kênh; xác thực định danh/quyền trước khi kết nối; bật/tắt độc lập; ngắt vô hiệu hóa tham chiếu xác thực; kiểm tra phân biệt lỗi tạm thời với xác thực không hợp lệ. Adapter demo dùng mã `tek4tv-demo`, không thực hiện OAuth thật. Không thay đổi cờ tích hợp API của kênh khi kết nối tài khoản.
 - Giữ 7 phân hệ và kiến trúc prototype HTML/CSS/JS hiện tại. Quản lý tài khoản và cấu hình hệ thống là các tab trong Cài đặt kênh, không thêm phân hệ ngoài SRS.
 - Quy tắc chi tiết FR-15 và tài liệu chuyển trạng thái được ưu tiên so với mục lục/danh mục UC-06 còn ghi “Tái xuất bản”. Không thêm Republish hoặc xác nhận API thủ công.
 - Có 9 trạng thái kế hoạch, 5 trạng thái nội dung, 11 trạng thái xuất bản, 2 trạng thái phiên bản và 4 trạng thái thu hồi. “Cần can thiệp” và kết thúc nghiệp vụ là cờ, không thêm trạng thái xuất bản.

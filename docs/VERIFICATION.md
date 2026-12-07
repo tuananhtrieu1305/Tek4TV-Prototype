@@ -2,6 +2,12 @@
 
 ## Cập nhật theo SRS mới — 07/12/2026
 
+Sửa lỗi kết nối lại YouTube báo “Không tìm thấy kế hoạch”: các thao tác tài khoản chỉ đánh giá và thông báo tới đầu việc có kế hoạch còn tồn tại, chưa xóa mềm. Đầu việc lịch sử được giữ nguyên, không làm hủy giao dịch tài khoản; đầu việc còn hiệu lực vẫn được đánh giá lại. **58/58 nghiệp vụ, 2/2 DOM liên quan và 202/202 kiểm tra tĩnh** đạt. Ca hồi quy bao gồm cả kế hoạch xóa mềm và tham chiếu kế hoạch không còn tồn tại.
+
+UC-19 / FR-25 mới trong hội thoại đã thay thế luồng quản lý tài khoản trước đó. Kết quả mới nhất: **57/57 nghiệp vụ, 33/33 DOM, 202/202 kiểm tra tĩnh** đạt. Kiểm tra cú pháp và định dạng đạt. Đã chạy Chrome headless 1366×768 và 390×844: xác thực ON Plus, bật/tắt độc lập, kiểm tra và ngắt kết nối; không ghi nhận lỗi JavaScript. Đã xem ảnh chụp form và danh sách, chỉnh tiêu đề trên màn hình nhỏ.
+
+Các ca mới kiểm tra mã sai, thiếu quyền, sai định danh không thay thế xác thực hợp lệ; kết nối lại giữ công tắc đang tắt; ngắt không xóa tài khoản/lịch sử; lỗi tạm thời không vô hiệu hóa xác thực; hết hạn được nhận diện; hủy hộp thoại không cập nhật; chỉ Admin được thao tác. Các thay đổi đánh giá lại đầu việc, thông báo và ghi nhật ký. Mã `tek4tv-demo` là dữ liệu thử nghiệm của adapter, không lưu mã nhập vào Store/nhật ký; đây chưa phải OAuth hoặc API thật. Tài khoản kết nối thành công không làm thay đổi khả năng tích hợp của kênh/loại hình. Các ghi chú cũ bên dưới về chặn kết nối tài khoản do kênh chưa tích hợp đã được thay thế bởi luồng này.
+
 Nguồn đối chiếu hiện hành là `SRS Tek4tv Module xuất bản đa nền tảng.docx`, `Quy tắc chuyển đổi trạng thái nghiệp vụ.docx`, `thiet-ke-db.png` và mô tả 5 Editor của người dùng. Không sửa các tệp nguồn. Ma trận hiện hành có **26 FR / 20 UC**; các báo cáo cũ ở dưới là lịch sử kiểm chứng của phiên bản trước.
 
 - Giữ kiến trúc HTML/CSS/JavaScript thuần và LocalStorage. Ánh xạ các thực thể, snapshot và trường riêng theo kênh vào mô hình demo; không triển khai SQL hoặc kết nối nền tảng thật.

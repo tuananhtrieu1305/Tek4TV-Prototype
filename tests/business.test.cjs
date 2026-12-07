@@ -816,13 +816,7 @@ test("SRS v2: unavailable accounts block new requests without losing records", (
   const { T } = setup(),
     { taskId } = createPlan(T);
   actor(T, "admin1");
-  T.services.saveAccount(
-    {
-      ...T.clone(state(T).accounts.find((a) => a.id === "acc-web")),
-      enabled: false,
-    },
-    "Tạm ngừng tài khoản",
-  );
+  T.services.accountAction("acc-web", "disable", 1, "Tạm ngừng tài khoản");
   assert(T.machine.available(state(T), findTask(T, taskId)));
   assert(state(T).accounts.some((a) => a.id === "acc-web"));
 });
@@ -997,7 +991,14 @@ test("SRS v2: renewal keeps the approved destination and cannot silently repoint
     ),
   );
   T.services.saveAccount(
-    { ...original, name: "Gia hạn cùng đích" },
+    {
+      ...original,
+      name: "Gia hạn cùng đích",
+      authorizationCode: "tek4tv-demo",
+      authenticatedAccountId: "acc-web",
+      externalAccountId: "acc-web",
+      grantPublish: true,
+    },
     "Gia hạn kết nối",
   );
   assert.equal(T.machine.validApproval(state(T), findTask(T, taskId)), true);
@@ -1064,6 +1065,144 @@ test("SRS v2: configuration changes preserve the retry limit of an existing reca
     .at(-1);
   assert.equal(next.maxRecallRetries, 3);
   assert.notEqual(next.id, original.id);
+});
+test("UC19: authentication failures preserve a valid credential and usage is independent", () => {
+  const { T } = setup();
+  actor(T, "admin1");
+  const a = T.clone(state(T).accounts.find((a) => a.id === "acc-web"));
+  const data = {
+    ...a,
+    externalAccountId: a.id,
+    authenticatedAccountId: a.id,
+    authorizationCode: "tek4tv-demo",
+    grantPublish: true,
+  };
+  for (const invalid of [
+    { authorizationCode: "wrong" },
+    { grantPublish: false },
+    { authenticatedAccountId: "other" },
+  ]) {
+    assert.throws(() =>
+      T.services.saveAccount({ ...data, ...invalid }, "Kết nối lại"),
+    );
+    assert.deepEqual(
+      state(T).accounts.find((x) => x.id === a.id),
+      a,
+    );
+  }
+  T.services.accountAction(a.id, "disable", 1, "Tắt sử dụng");
+  assert.equal(state(T).accounts.find((x) => x.id === a.id).valid, true);
+  T.services.saveAccount({ ...data, revision: 2 }, "Kết nối lại khi đang tắt");
+  assert.equal(state(T).accounts.find((x) => x.id === a.id).enabled, false);
+});
+test("UC19: disconnect preserves history, temporary check preserves credentials, and only Admin can act", () => {
+  const { T } = setup();
+  actor(T, "editor1");
+  assert.throws(() =>
+    T.services.accountAction("acc-web", "disconnect", 1, "Ngắt"),
+  );
+  actor(T, "admin1");
+  T.store.transact((s) => {
+    s.accounts.find((a) => a.id === "acc-web").checkScenario = "temporary";
+  });
+  T.services.accountAction("acc-web", "check", 1, "Kiểm tra");
+  let a = state(T).accounts.find((a) => a.id === "acc-web");
+  assert.equal(a.valid, true);
+  assert.equal(a.connectionCheck.status, "temporary");
+  T.store.transact((s) => {
+    s.accounts.find((a) => a.id === "acc-web").tokenExpiresAt = new Date(
+      T.store.now() - 1000,
+    ).toISOString();
+    s.accounts.find((a) => a.id === "acc-web").checkScenario = "success";
+  });
+  T.services.accountAction(
+    a.id,
+    "check",
+    a.revision,
+    "Kiểm tra xác thực hết hạn",
+  );
+  a = state(T).accounts.find((a) => a.id === "acc-web");
+  assert.equal(a.valid, false);
+  assert.equal(a.connectionCheck.status, "invalid");
+  const count = state(T).executions.length;
+  T.services.accountAction(a.id, "disconnect", a.revision, "Ngắt kết nối");
+  a = state(T).accounts.find((a) => a.id === "acc-web");
+  assert.equal(a.valid, false);
+  assert.equal(a.credentialRef, null);
+  assert.equal(state(T).executions.length, count);
+  T.services.accountAction(a.id, "enable", a.revision, "Bật sử dụng");
+  assert.equal(state(T).accounts.find((a) => a.id === "acc-web").valid, false);
+});
+test("UC19: ON Plus can authenticate without changing channel integration capabilities", () => {
+  const { T } = setup();
+  actor(T, "admin1");
+  const a = state(T).accounts.find((a) => a.id === "acc-ott3");
+  T.services.saveAccount(
+    {
+      ...a,
+      externalAccountId: a.id,
+      authenticatedAccountId: a.id,
+      authorizationCode: "tek4tv-demo",
+      grantPublish: true,
+    },
+    "Kết nối ON Plus",
+  );
+  assert.equal(state(T).accounts.find((a) => a.id === "acc-ott3").valid, true);
+  assert.equal(state(T).channels.find((c) => c.id === "ott3").api, false);
+});
+test("UC19: historical tasks from deleted or missing plans do not block account updates", () => {
+  const { T } = setup();
+  const { taskId } = createPlan(T);
+  let historical;
+  T.store.transact((s) => {
+    historical = T.clone(s.tasks.find((t) => t.accountId === "acc-youtube"));
+    s.plans.find((p) => p.id === historical.planId).deleted = true;
+    s.tasks.push({
+      ...T.clone(historical),
+      id: "ORPHAN-HISTORY",
+      planId: "MISSING-PLAN",
+    });
+    s.tasks.push({
+      ...T.clone(s.tasks.find((t) => t.id === taskId)),
+      id: "LIVE-YOUTUBE",
+      channelId: "youtube",
+      typeId: "youtube-video",
+      accountId: "acc-youtube",
+    });
+  });
+  actor(T, "admin1");
+  let a = T.clone(state(T).accounts.find((a) => a.id === "acc-youtube"));
+  T.services.saveAccount(
+    {
+      ...a,
+      externalAccountId: a.id,
+      authenticatedAccountId: a.id,
+      authorizationCode: "tek4tv-demo",
+      grantPublish: true,
+    },
+    "Kết nối lại YouTube",
+  );
+  for (const operation of ["disable", "enable", "check", "disconnect"]) {
+    a = state(T).accounts.find((a) => a.id === "acc-youtube");
+    T.services.accountAction(
+      a.id,
+      operation,
+      a.revision || 1,
+      "Quản lý tài khoản có lịch sử",
+    );
+  }
+  assert.deepEqual(
+    state(T).tasks.find((t) => t.id === historical.id),
+    historical,
+  );
+  assert(state(T).tasks.some((t) => t.id === "ORPHAN-HISTORY"));
+  assert(findTask(T, taskId));
+  assert.equal(findTask(T, "LIVE-YOUTUBE").publishStatus, "blocked");
+  assert(
+    !state(T).notifications.some(
+      (n) => n.taskId === historical.id || n.taskId === "ORPHAN-HISTORY",
+    ),
+  );
 });
 let failures = 0;
 for (const [name, fn] of tests) {

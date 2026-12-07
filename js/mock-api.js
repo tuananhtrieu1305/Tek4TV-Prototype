@@ -3,6 +3,53 @@
   const T = Tek;
   // A deterministic adapter. No network request or real social account is used.
   T.api = {
+    authenticateAccount(data) {
+      T.assert(
+        typeof data.externalAccountId === "string" &&
+          data.externalAccountId.trim() &&
+          typeof data.authenticatedAccountId === "string" &&
+          data.authenticatedAccountId.trim(),
+        "Cần định danh tài khoản đích và tài khoản xác thực.",
+      );
+      T.assert(
+        data.authorizationCode === "tek4tv-demo",
+        "Xác thực thất bại. Dùng mã thử nghiệm tek4tv-demo; không nhập token thật.",
+      );
+      T.assert(
+        data.grantPublish === true,
+        "Tài khoản chưa cấp đủ quyền API xuất bản.",
+      );
+      T.assert(
+        data.authenticatedAccountId?.trim() === data.externalAccountId?.trim(),
+        "Tài khoản xác thực không khớp tài khoản đích.",
+      );
+      return {
+        externalAccountId: data.authenticatedAccountId.trim(),
+        credentialRef: "demo-vault:" + T.id("AUTH"),
+      };
+    },
+    checkAccount(account, now) {
+      if (account.checkScenario === "temporary")
+        return {
+          status: "temporary",
+          message:
+            "Lỗi kết nối tạm thời. Thông tin xác thực được giữ nguyên; vui lòng kiểm tra lại.",
+        };
+      if (
+        !account.valid ||
+        (account.tokenExpiresAt && Date.parse(account.tokenExpiresAt) <= now) ||
+        ["invalid", "permissions"].includes(account.checkScenario)
+      )
+        return {
+          status: "invalid",
+          message:
+            "Chưa kết nối, xác thực hết hạn hoặc thiếu quyền API. Cần kết nối lại.",
+        };
+      return {
+        status: "connected",
+        message: "Thông tin xác thực và quyền API hợp lệ.",
+      };
+    },
     cms: () => T.clone(T.store.get().contents),
     resources: () => T.clone(T.store.get().assets),
     publishResult(task, execution, query = false) {

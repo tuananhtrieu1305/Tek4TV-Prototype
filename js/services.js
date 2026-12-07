@@ -7,6 +7,12 @@
     S = T.store;
   const now = (s) => Date.now() + s.meta.clockOffset;
   const stamp = (s) => new Date(now(s)).toISOString();
+  const accountTasks = (s, accountId) =>
+    s.tasks.filter(
+      (t) =>
+        t.accountId === accountId &&
+        s.plans.some((p) => p.id === t.planId && !p.deleted),
+    );
   const user = (s) => s.users.find((u) => u.id === S.user().id);
   const plan = (s, id) => {
     const p = s.plans.find((p) => p.id === id && !p.deleted);
@@ -667,6 +673,63 @@
         );
       });
     },
+    accountAction(id, action, revision, why) {
+      return S.transact((s) => {
+        A(user(s).role === "admin", "Chỉ Admin được quản lý tài khoản.");
+        why = reason(why);
+        const a = s.accounts.find((a) => a.id === id);
+        A(a, "Không tìm thấy tài khoản.");
+        A(
+          (a.revision || 1) === revision,
+          "Tài khoản đã thay đổi. Vui lòng mở lại.",
+        );
+        A(
+          ["enable", "disable", "disconnect", "check"].includes(action),
+          "Thao tác không hợp lệ.",
+        );
+        const before = T.clone(a);
+        if (action === "enable" || action === "disable")
+          a.enabled = action === "enable";
+        if (action === "disconnect") {
+          a.valid = false;
+          a.credentialRef = null;
+          a.connectionCheck = null;
+          a.disconnectedAt = stamp(s);
+        }
+        if (action === "check") {
+          a.connectionCheck = {
+            ...T.api.checkAccount(a, now(s)),
+            time: stamp(s),
+          };
+          if (a.connectionCheck.status === "invalid") a.valid = false;
+        }
+        a.revision = (a.revision || 1) + 1;
+        S.audit(
+          s,
+          {
+            enable: "Bật tài khoản",
+            disable: "Tắt tài khoản",
+            disconnect: "Ngắt kết nối API",
+            check: "Kiểm tra kết nối API",
+          }[action],
+          { channelId: a.channelId, accountId: id },
+          before,
+          a,
+          why,
+        );
+        for (const t of accountTasks(s, id)) {
+          M.evaluate(s, t, now(s));
+          notifyTask(s, t, "Tài khoản xuất bản đã cập nhật · " + a.name);
+        }
+        S.notify(
+          s,
+          [user(s).id],
+          a.connectionCheck?.message || "Đã cập nhật tài khoản " + a.name,
+          { channelId: a.channelId },
+        );
+        return a.connectionCheck?.message || "Đã cập nhật tài khoản.";
+      });
+    },
     saveAccount(data, why) {
       return S.transact((s) => {
         A(user(s).role === "admin", "Chỉ Admin được quản lý tài khoản.");
@@ -691,18 +754,17 @@
           typeof data.name === "string" && data.name.trim(),
           "Cần nhập tên tài khoản.",
         );
-        A(data.enabled === false || c.api, "Kênh chưa đáp ứng điều kiện API.");
+
         A(
           !data.tokenExpiresAt ||
             Number.isFinite(Date.parse(data.tokenExpiresAt)),
           "Hạn kết nối không hợp lệ.",
         );
         A(
-          data.enabled === false ||
-            !data.tokenExpiresAt ||
-            Date.parse(data.tokenExpiresAt) > now(s),
+          !data.tokenExpiresAt || Date.parse(data.tokenExpiresAt) > now(s),
           "Kết nối đã hết hạn.",
         );
+        const verified = T.api.authenticateAccount(data);
         const previous = account ? T.clone(account) : null;
         if (!account) {
           account = { id: T.id("ACC"), channelId: c.id, createdAt: stamp(s) };
@@ -713,10 +775,12 @@
           externalAccountId: String(
             data.externalAccountId || account.externalAccountId || account.id,
           ),
-          enabled: data.enabled !== false,
+          enabled: account.enabled ?? data.enabled ?? true,
           valid: true,
           tokenExpiresAt: data.tokenExpiresAt || null,
-          credentialRef: "demo-vault:" + account.id,
+          credentialRef: verified.credentialRef,
+          connectionCheck: null,
+          connectedAt: stamp(s),
           revision: (account.revision || 0) + 1,
         });
         S.audit(
@@ -727,8 +791,13 @@
           account,
           why,
         );
-        for (const t of s.tasks.filter((t) => t.accountId === account.id))
+        for (const t of accountTasks(s, account.id)) {
           M.evaluate(s, t, now(s));
+          notifyTask(s, t, "Đã cập nhật kết nối tài khoản · " + account.name);
+        }
+        S.notify(s, [user(s).id], "Đã kết nối tài khoản " + account.name, {
+          channelId: c.id,
+        });
         return account.id;
       });
     },

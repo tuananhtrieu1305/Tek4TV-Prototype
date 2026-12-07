@@ -2,6 +2,8 @@
 
 ## Các luồng mới ngày 07/12/2026
 
+- UC-19 / FR-25 cập nhật: Admin → Cài đặt kênh → **Tài khoản kênh**. Có thể đổi kênh trong tab Tài khoản kênh. **Kết nối API / Kết nối lại** mở bước xác thực: điền đúng định danh ở hai ô, nhập mã thử nghiệm `tek4tv-demo`, tích quyền xuất bản, nhập lý do và xác nhận. Mã sai, thiếu quyền hoặc sai định danh không thay thế kết nối hiện có. Không nhập bí mật thật.
+- Công tắc **Sử dụng** độc lập với kết nối API. **Ngắt kết nối** có xác nhận/lý do, giữ tài khoản và lịch sử. **Kiểm tra kết nối** hiển thị kết quả; lỗi tạm thời giữ nguyên tính hợp lệ của xác thực. Hủy hộp thoại không lưu. Kết nối tài khoản không tự bật hoặc sửa khả năng tích hợp của kênh/loại hình; không có nút mô phỏng tích hợp API.
 - Chọn Admin → Cài đặt kênh → Tài khoản kênh: kết nối/gia hạn/bật tắt tài khoản mô phỏng, có lý do và xác nhận; không nhập token thật.
 - Tab Cấu hình hệ thống: ân hạn, cửa sổ đối soát, backoff, giới hạn Retry. Đơn vị thời gian là giây; thay đổi chỉ áp dụng cho nghiệp vụ mới.
 - BTV chính → Đầu việc → Chọn phiên bản: **Chọn tạm** hoặc **Bỏ liên kết tạm** không khóa bản Nháp. **Gửi kiểm duyệt** mới khóa; BTV phối hợp không được gửi/rút duyệt.
@@ -15,15 +17,15 @@ Mở `index.html`. Dùng cùng origin/Live Server cho `demo.html` nếu cần đ
 
 Trước mỗi kịch bản độc lập, khôi phục dữ liệu ở trang tiện ích. Thời gian mẫu được tính lại tương đối so với thời điểm khởi tạo. Nếu để buổi demo chạy lâu, một số lịch sẽ đến hạn; đây là hành vi Scheduler, không phải dữ liệu bị mất.
 
-| Người dùng mẫu | Vai trò / quyền |
-|---|---|
-| Nguyễn Minh Anh | Lãnh đạo; tạo, sửa, điều lịch, xử lý lỗi và hủy kế hoạch mình tạo |
-| Trần Thu Hà | BTV; thường là BTV chính; có quyền quản lý Template |
-| Lê Hoàng Nam | BTV; thường phối hợp, nhưng là BTV chính tại DV-030; không có quyền quản lý Template |
-| Phạm Thanh Tùng | Người kiểm duyệt được chỉ định mặc định |
-| Vũ Đức Huy | Admin; cấu hình kênh, xem/xuất nhật ký cấu hình; không duyệt nội dung |
-| Đặng Hải Yến | Lãnh đạo thứ hai; tạo KH-015; dùng kiểm chứng giới hạn quyền sở hữu |
-| Đỗ Ngọc Linh | Người kiểm duyệt thứ hai; dùng kiểm chứng phân công |
+| Người dùng mẫu  | Vai trò / quyền                                                                      |
+| --------------- | ------------------------------------------------------------------------------------ |
+| Nguyễn Minh Anh | Lãnh đạo; tạo, sửa, điều lịch, xử lý lỗi và hủy kế hoạch mình tạo                    |
+| Trần Thu Hà     | BTV; thường là BTV chính; có quyền quản lý Template                                  |
+| Lê Hoàng Nam    | BTV; thường phối hợp, nhưng là BTV chính tại DV-030; không có quyền quản lý Template |
+| Phạm Thanh Tùng | Người kiểm duyệt được chỉ định mặc định                                              |
+| Vũ Đức Huy      | Admin; cấu hình kênh, xem/xuất nhật ký cấu hình; không duyệt nội dung                |
+| Đặng Hải Yến    | Lãnh đạo thứ hai; tạo KH-015; dùng kiểm chứng giới hạn quyền sở hữu                  |
+| Đỗ Ngọc Linh    | Người kiểm duyệt thứ hai; dùng kiểm chứng phân công                                  |
 
 Vai trò chính/phối hợp được xác định trên đầu việc, không phải hai loại tài khoản độc lập. Chuyển người dùng ở header không reset dữ liệu.
 

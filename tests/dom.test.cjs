@@ -995,6 +995,9 @@ test("SRS v2: admin config and account screens save through confirmation", (env)
   const d = dialog();
   fill('[name="name"]', "Trang báo điện tử mới", d);
   fill('[name="externalAccountId"]', "site-02", d);
+  fill('[name="authenticatedAccountId"]', "site-02", d);
+  fill('[name="authorizationCode"]', "tek4tv-demo", d);
+  q('[name="grantPublish"]', d).checked = true;
   fill('[name="reason"]', "Kết nối đích mới", d);
   click('[data-action="account-confirm"]', d);
   assert.equal(T.store.get().accounts.at(-1).externalAccountId, "site-02");
@@ -1120,6 +1123,69 @@ test("SRS v2: print preview retains edited frame geometry and column layout", (e
   assert.equal(frame.style.width, "40%");
   assert(frame.textContent.includes("Khung bài báo đã chỉnh"));
   assert(dialog().querySelector('[style*="column-count:3"]'));
+});
+test("UC19: channel account authentication, independent switch, cancellation, disconnect and check", (env) => {
+  const { T, user, click, fill, q, dialog } = env;
+  user("admin1");
+  click('[data-action="settings-tab"][data-value="accounts"]');
+  fill('[data-filter="accountChannel"]', "ott3");
+  assert.equal(q('[data-filter="accountChannel"]').value, "ott3");
+  click('[data-action="account-edit"][data-id="acc-ott3"]');
+  let d = dialog();
+  fill('[name="reason"]', "Kết nối ON Plus", d);
+  fill('[name="authorizationCode"]', "wrong", d);
+  q('[name="grantPublish"]', d).checked = true;
+  click('[data-action="account-confirm"]', d);
+  assert(d.textContent.includes("Xác thực thất bại"));
+  assert.equal(
+    T.store.get().accounts.find((a) => a.id === "acc-ott3").valid,
+    false,
+  );
+  fill('[name="authorizationCode"]', "tek4tv-demo", d);
+  click('[data-action="account-confirm"]', d);
+  assert(q("#app").textContent.includes("Đã kết nối"));
+  click('[data-action="account-toggle"][data-id="acc-ott3"]');
+  fill('[name="reason"]', "Tắt sử dụng", dialog());
+  click('[data-action="confirm-run"]', dialog());
+  let a = T.store.get().accounts.find((a) => a.id === "acc-ott3");
+  assert.equal(a.enabled, false);
+  assert.equal(a.valid, true);
+  const snapshot = JSON.stringify(a);
+  click('[data-action="account-disconnect"][data-id="acc-ott3"]');
+  click('[data-action="cancel-dialog"]', dialog());
+  assert.equal(
+    JSON.stringify(T.store.get().accounts.find((a) => a.id === "acc-ott3")),
+    snapshot,
+  );
+  click('[data-action="account-disconnect"][data-id="acc-ott3"]');
+  fill('[name="reason"]', "Ngắt xác thực", dialog());
+  click('[data-action="confirm-run"]', dialog());
+  a = T.store.get().accounts.find((a) => a.id === "acc-ott3");
+  assert.equal(a.valid, false);
+  assert.equal(a.enabled, false);
+  click('[data-action="account-check"][data-id="acc-ott3"]');
+  assert(q("#app").textContent.includes("Chưa kết nối"));
+  assert.equal(T.store.get().channels.find((c) => c.id === "ott3").api, false);
+});
+test("Account reconnect succeeds when YouTube has tasks under a deleted plan", (env) => {
+  const { T, user, click, fill, q, dialog } = env;
+  T.store.transact((s) => {
+    const task = s.tasks.find((t) => t.accountId === "acc-youtube");
+    s.plans.find((p) => p.id === task.planId).deleted = true;
+  });
+  user("admin1");
+  click('[data-action="settings-tab"][data-value="accounts"]');
+  fill('[data-filter="accountChannel"]', "youtube");
+  click('[data-action="account-edit"][data-id="acc-youtube"]');
+  const d = dialog();
+  fill('[name="authorizationCode"]', "tek4tv-demo", d);
+  q('[name="grantPublish"]', d).checked = true;
+  fill('[name="reason"]', "Kết nối lại YouTube", d);
+  click('[data-action="account-confirm"]', d);
+  assert.equal(dialog(), undefined);
+  assert(
+    T.store.get().accounts.find((a) => a.id === "acc-youtube").credentialRef,
+  );
 });
 (async () => {
   let failures = 0;
