@@ -1,0 +1,37 @@
+{
+  "schema": "tek4-template-v1",
+  "name": "Bản tin thời sự mẫu",
+  "channelId": "web",
+  "typeId": "web-article",
+  "design": {
+    "group": "article",
+    "title": "Tiêu đề bản tin",
+    "subtitle": "Cập nhật thông tin từ tòa soạn",
+    "body": "Nội dung bài viết được biên tập tại đây.",
+    "color": "#2457d6",
+    "background": "#ffffff",
+    "font": "Arial",
+    "fontSize": 32,
+    "ratio": "16:9",
+    "assetIds": ["asset-city"],
+    "logo": true,
+    "columns": 2,
+    "pageSize": "A4",
+    "duration": 30,
+    "trimStart": 0,
+    "trimEnd": 30,
+    "layers": [
+      {
+        "id": "title",
+        "type": "text",
+        "x": 8,
+        "y": 65,
+        "text": "Tiêu đề bản tin"
+      }
+    ],
+    "clips": [],
+    "bold": false,
+    "italic": false,
+    "align": "left"
+  }
+}

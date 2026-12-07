@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Tiện ích demo · Tek4TV</title>
+    <link rel="icon" href="assets/favicon.svg" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/search-select.css" />
+    <script defer src="js/constants.js"></script>
+    <script defer src="js/seed-data.js"></script>
+    <script defer src="js/store.js"></script>
+    <script defer src="js/permissions.js"></script>
+    <script defer src="js/state-machine.js"></script>
+    <script defer src="js/mock-api.js"></script>
+    <script defer src="js/services.js"></script>
+    <script defer src="js/scheduler.js"></script>
+    <script defer src="js/components/ui.js"></script>
+    <script defer src="js/components/search-select.js"></script>
+    <script defer src="js/demo.js"></script>
+  </head>
+  <body>
+    <main class="demo-page">
+      <h1>Tiện ích môi trường demo</h1>
+      <p>
+        Điều khiển thời gian và khôi phục dữ liệu mẫu. Trang này tách biệt với
+        giao diện nghiệp vụ.
+      </p>
+      <div class="content-panel">
+        <h2>Thời gian mô phỏng · UTC+7</h2>
+        <div id="demo-clock" class="demo-clock"></div>
+        <p class="small">
+          Chuyển đến hạn kế tiếp để quan sát Scheduler kiểm tra điều kiện và gọi
+          Mock API. Kết quả được xác định theo kịch bản dữ liệu, không chỉnh
+          trạng thái trực tiếp.
+        </p>
+        <div class="row wrap">
+          <button class="btn primary" id="next-due">Đến lịch kế tiếp</button
+          ><button class="btn" id="advance-minute">Tiến 1 phút</button
+          ><button class="btn" id="advance-hour">Tiến 1 giờ</button>
+        </div>
+        <p id="demo-result" class="section-space small" role="status"></p>
+      </div>
+      <div class="content-panel">
+        <h2>Khôi phục dữ liệu mẫu</h2>
+        <p class="small">
+          Xóa dữ liệu demo đã thay đổi và tạo lại mẫu với thời gian tương đối
+          mới. Đóng các phiên Editor trước khi khôi phục.
+        </p>
+        <button class="btn danger" id="reset-demo">
+          Khôi phục dữ liệu ban đầu
+        </button>
+      </div>
+      <div class="content-panel">
+        <h2>Khóa biên tập tạm thời</h2>
+        <p class="small">
+          Admin có thể thu hồi khóa phiên Editor bị bỏ dở theo UC-16. Các
+          revision dữ liệu vẫn được kiểm tra khi lưu.
+        </p>
+        <div id="edit-locks" class="section-space"></div>
+      </div>
+      <p class="section-space">
+        <a class="text-link" href="index.html">Mở giao diện Tek4TV</a> ·
+        <a class="text-link" href="docs/DEMO_GUIDE.md">Hướng dẫn trình diễn</a>
+      </p>
+    </main>
+    <div id="toasts" role="status" aria-live="polite"></div>
+  </body>
+</html>

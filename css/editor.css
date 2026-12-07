@@ -1,0 +1,596 @@
+@layer editor {
+  dialog.editor-dialog {
+    width: calc(100vw - 36px);
+    max-width: 1600px;
+    height: calc(100dvh - 36px);
+    max-height: calc(100dvh - 36px);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  dialog.editor-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .editor-dialog > .dialog-header {
+    padding: 15px 22px;
+    flex: none;
+  }
+  .editor-dialog > .dialog-body {
+    padding: 0;
+    min-height: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .editor-dialog > .dialog-body > .error-box {
+    margin: 8px 15px;
+    flex: none;
+  }
+  .editor-dialog > .dialog-footer {
+    padding: 12px 20px;
+    flex: none;
+  }
+  .editor-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 17px;
+    border-bottom: 1px solid var(--line);
+    background: #fff;
+    flex: none;
+    flex-wrap: wrap;
+  }
+  .toolbar-divider {
+    width: 1px;
+    height: 22px;
+    background: var(--line);
+    margin: 0 3px;
+  }
+  .editor-type {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6e809e;
+    padding: 3px 10px;
+    background: #f2f5fa;
+    border-radius: 5px;
+  }
+  .editor-workspace {
+    display: grid;
+    grid-template-columns: 215px minmax(0, 1fr) 235px;
+    min-height: 0;
+    flex: 1;
+    background: #eef1f7;
+  }
+  .asset-panel {
+    background: #fff;
+    border-right: 1px solid var(--line);
+    padding: 17px 14px;
+    overflow: auto;
+  }
+  .asset-panel h2 {
+    font-size: 0.83rem;
+    margin-bottom: 5px;
+  }
+  .asset-panel > p {
+    font-size: 0.72rem;
+    margin-bottom: 15px;
+  }
+  .asset-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-top: 15px;
+  }
+  .asset-tile {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 0;
+    overflow: hidden;
+    text-align: left;
+    min-width: 0;
+  }
+  .asset-tile img {
+    width: 100%;
+    aspect-ratio: 1.4;
+    object-fit: cover;
+  }
+  .asset-tile .asset-placeholder {
+    aspect-ratio: 1.4;
+    display: grid;
+    place-items: center;
+    background: #edf2fa;
+    color: #6d87b4;
+  }
+  .asset-tile small {
+    display: block;
+    padding: 6px;
+    font-size: 0.62rem;
+    color: #6d7c95;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .asset-tile.selected {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 1px var(--blue);
+  }
+  .asset-tile:hover {
+    border-color: #7e9cda;
+  }
+  .asset-upload {
+    border: 1px dashed #bdcce3;
+    border-radius: 6px;
+    padding: 9px;
+    display: block;
+    font-size: 0.72rem;
+    text-align: center;
+    color: #6380af;
+    cursor: pointer;
+    margin-top: 15px;
+  }
+  .asset-upload input {
+    font-size: 0.64rem;
+    padding: 3px;
+    min-height: 25px;
+    border: 0;
+    margin-top: 5px;
+  }
+  .editor-main {
+    min-width: 0;
+    overflow: auto;
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    position: relative;
+  }
+  .editor-stage-label {
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    color: #9aa7bc;
+    text-transform: uppercase;
+  }
+  .editor-canvas {
+    position: relative;
+    background: white;
+    box-shadow: 0 3px 17px #243f6d14;
+    width: min(100%, 680px);
+    flex: none;
+    overflow: hidden;
+  }
+  .editor-canvas.graphic {
+    aspect-ratio: 16/9;
+  }
+  .editor-canvas.graphic.portrait {
+    aspect-ratio: 9/16;
+    max-height: calc(100dvh - 345px);
+    width: auto;
+    height: calc(100dvh - 345px);
+    max-width: 100%;
+  }
+  .editor-canvas.graphic.square {
+    aspect-ratio: 1/1;
+    width: min(100%, 460px);
+  }
+  .editor-canvas.graphic.fourfive {
+    aspect-ratio: 4/5;
+    width: min(100%, 460px);
+  }
+  .canvas-background {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    inset: 0;
+  }
+  .canvas-shade {
+    position: absolute;
+    inset: 40% 0 0;
+    background: linear-gradient(transparent, #142c4eaa);
+  }
+  .canvas-logo {
+    position: absolute;
+    left: 6%;
+    top: 6%;
+    background: #fff;
+    padding: 5px 7px;
+    color: #2556be;
+    font-weight: 800;
+    font-size: 0.8rem;
+    border-radius: 3px;
+  }
+  .canvas-layer {
+    position: absolute;
+    left: 8%;
+    top: 65%;
+    max-width: 85%;
+    padding: 4px 8px;
+    color: white;
+    font-size: 1.8rem;
+    line-height: 1.3;
+    font-weight: 650;
+    white-space: pre-wrap;
+    cursor: move;
+    user-select: none;
+    touch-action: none;
+  }
+  .canvas-layer.selected {
+    outline: 1px solid #79a0ff;
+    outline-offset: 3px;
+  }
+  .canvas-layer.selected:after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background: white;
+    border: 1px solid #628cf0;
+    position: absolute;
+    bottom: -6px;
+    right: -6px;
+  }
+  .canvas-layer-image {
+    width: 22%;
+    position: absolute;
+    cursor: move;
+  }
+  .article-canvas {
+    padding: 28px;
+  }
+  .article-canvas .article-label {
+    font-size: 0.64rem;
+    letter-spacing: 1.5px;
+    color: #5478b7;
+    font-weight: 650;
+    margin-bottom: 17px;
+  }
+  .article-canvas textarea {
+    border: 0;
+    padding: 0;
+    resize: vertical;
+    background: transparent;
+    border-radius: 0;
+    color: inherit;
+  }
+  .article-canvas .article-title {
+    font-size: 1.55rem;
+    line-height: 1.4;
+    font-weight: 700;
+    min-height: 80px;
+  }
+  .article-canvas .article-subtitle {
+    font-size: 0.87rem;
+    color: #6a7d98;
+    line-height: 1.65;
+    margin: 15px 0;
+    min-height: 65px;
+  }
+  .article-canvas .article-body {
+    font-size: 0.88rem;
+    line-height: 1.9;
+    min-height: 250px;
+  }
+  .article-canvas img {
+    width: 100%;
+    margin: 10px 0 18px;
+  }
+  .print-canvas {
+    aspect-ratio: 1/1.414;
+    min-height: 650px;
+  }
+  .print-masthead {
+    text-align: center;
+    color: var(--blue);
+    font-weight: 800;
+    font-size: 1.35rem;
+    letter-spacing: 1px;
+    border-bottom: 2px solid var(--blue);
+    padding-bottom: 8px;
+    margin-bottom: 20px;
+  }
+  .inspector {
+    background: white;
+    border-left: 1px solid var(--line);
+    padding: 17px 16px;
+    overflow: auto;
+  }
+  .inspector h2 {
+    font-size: 0.83rem;
+    margin-bottom: 18px;
+  }
+  .inspector h3 {
+    font-size: 0.74rem;
+    margin: 18px 0 11px;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+    color: #7586a0;
+  }
+  .inspector .field {
+    font-size: 0.72rem;
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+  .inspector input,
+  .inspector textarea,
+  .inspector select {
+    font-size: 0.75rem;
+    padding: 7px 9px;
+    min-height: 32px;
+  }
+  .inspector textarea {
+    min-height: 65px;
+  }
+  .inspector .form-grid {
+    gap: 10px;
+  }
+  .layer-list {
+    display: grid;
+    gap: 5px;
+    margin-top: 13px;
+  }
+  .layer-row {
+    font-size: 0.72rem;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: #f6f8fc;
+    border: 1px solid #e8edf5;
+    border-radius: 5px;
+    padding: 8px;
+    text-align: left;
+  }
+  .layer-row.selected {
+    border-color: #b2c8f3;
+    color: var(--blue);
+    background: #edf3ff;
+  }
+  .editor-timeline {
+    border-top: 1px solid var(--line);
+    height: 160px;
+    flex: none;
+    background: white;
+    overflow: auto;
+  }
+  .timeline-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.75rem;
+    color: #7486a3;
+  }
+  .timeline-controls .icon-btn {
+    width: 27px;
+    min-width: 27px;
+    height: 27px;
+  }
+  .timeline-track {
+    position: relative;
+    margin: 12px 20px 12px 100px;
+    height: 55px;
+    border: 1px solid #dbe5f4;
+    background: repeating-linear-gradient(
+      90deg,
+      #f4f7fc 0,
+      #f4f7fc calc(10% - 1px),
+      #dbe4f1 calc(10% - 1px),
+      #dbe4f1 10%
+    );
+    border-radius: 5px;
+    display: flex;
+    gap: 4px;
+    padding: 5px;
+  }
+  .timeline-track:before {
+    content: "Vidéo / Audio";
+    position: absolute;
+    left: -86px;
+    top: 16px;
+    font-size: 0.64rem;
+    color: #8a99b0;
+  }
+  .timeline-clip {
+    background: #dbe8ff;
+    border: 1px solid #a8c2ef;
+    border-radius: 4px;
+    color: #41689e;
+    font-size: 0.7rem;
+    padding: 7px 10px;
+    min-width: 90px;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: grab;
+  }
+  .timeline-clip.selected {
+    background: #c5d9ff;
+    border-color: #638ee1;
+  }
+  .playhead {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #e3666e;
+    left: 0;
+    pointer-events: none;
+  }
+  .playhead:before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    border-top: 6px solid #e3666e;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+  }
+  .timeline-ruler {
+    display: flex;
+    justify-content: space-between;
+    margin: 8px 20px 0 100px;
+    color: #8a98af;
+    font-size: 0.6rem;
+  }
+  .editor-shortcuts {
+    font-size: 0.64rem;
+    color: #8d9bb0;
+    display: flex;
+    gap: 13px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .editor-bottom-note {
+    font-size: 0.68rem;
+    color: #8a9ab1;
+  }
+  .render-progress {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    margin-right: 20px;
+    font-size: 0.75rem;
+    color: #6481ad;
+  }
+  .render-progress progress {
+    width: 120px;
+  }
+  .render-progress.active {
+    display: flex;
+  }
+  .editor-font-tools {
+    display: flex;
+    gap: 3px;
+  }
+  .editor-font-tools .icon-btn[aria-pressed="true"] {
+    background: #e6efff;
+    color: var(--blue);
+  }
+  .asset-details {
+    font-size: 0.68rem;
+    color: #8292aa;
+    margin-top: 13px;
+    line-height: 1.6;
+  }
+  .canvas-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    position: absolute;
+    inset: 0;
+  }
+  .editor-canvas.is-playing .canvas-background {
+    animation: media-pan 10s linear infinite alternate;
+  }
+  @keyframes media-pan {
+    to {
+      transform: scale(1.13) translateX(-2%);
+    }
+  }
+  .template-preview.print-preview {
+    aspect-ratio: 1/1.414;
+    padding: 20px;
+    overflow: hidden;
+  }
+  .template-preview.print-preview .print-columns {
+    white-space: pre-wrap;
+    column-gap: 20px;
+    font-size: 0.75rem;
+  }
+  .preview-paper .body-copy.bold {
+    font-weight: 700;
+  }
+  .preview-paper .body-copy.italic {
+    font-style: italic;
+  }
+  .template-preview video {
+    width: 100%;
+  }
+  .transcript {
+    font-size: 0.75rem;
+    color: #7485a1;
+    margin-top: 10px;
+  }
+  .editor-main .empty {
+    padding: 30px 10px;
+  }
+  .editor-canvas audio {
+    position: absolute;
+    bottom: 10px;
+    width: 90%;
+    left: 5%;
+  }
+  @media (max-width: 1100px) {
+    .editor-workspace {
+      grid-template-columns: 165px minmax(0, 1fr) 190px;
+    }
+    .asset-panel {
+      padding: 13px 10px;
+    }
+    .inspector {
+      padding: 13px 12px;
+    }
+    .editor-main {
+      padding: 20px 15px;
+    }
+    .asset-grid {
+      grid-template-columns: 1fr;
+    }
+    .editor-canvas.graphic.portrait {
+      height: calc(100dvh - 350px);
+    }
+  }
+  @media (max-width: 750px) {
+    dialog.editor-dialog {
+      width: 100vw;
+      height: 100dvh;
+      max-width: 100vw;
+      max-height: 100dvh;
+      border-radius: 0;
+    }
+    .editor-workspace {
+      grid-template-columns: minmax(0, 1fr) 155px;
+    }
+    .asset-panel {
+      display: none;
+    }
+    .editor-main {
+      padding: 16px 9px;
+    }
+    .article-canvas {
+      padding: 18px;
+    }
+    .article-canvas .article-title {
+      font-size: 1.2rem;
+    }
+    .inspector {
+      padding: 12px 9px;
+    }
+    .editor-toolbar {
+      gap: 4px;
+    }
+    .editor-toolbar .editor-type {
+      display: none;
+    }
+    .editor-dialog .dialog-footer {
+      flex-wrap: wrap;
+    }
+    .editor-dialog .save-indicator {
+      display: none;
+    }
+    .canvas-layer {
+      font-size: 1.1rem;
+    }
+    .editor-dialog .dialog-header {
+      padding: 12px;
+    }
+    .editor-dialog .dialog-header h1 {
+      font-size: 0.95rem;
+    }
+    .editor-timeline {
+      height: 145px;
+    }
+  }
+}
